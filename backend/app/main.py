@@ -1,0 +1,283 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, Header
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from rq import Retry
+
+import time
+
+from app.database import Base, engine, SessionLocal
+from app.models import User, GenerationJob
+from app.queue import generation_queue
+
+from worker.tasks import process_generation, handle_failure, settle_job
+from prometheus_client import make_asgi_app
+
+from app.metrics import (
+    HTTP_REQUESTS_TOTAL,
+    HTTP_REQUEST_DURATION
+)
+
+CREDIT_COST = 10
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    # Create database tables.
+    Base.metadata.create_all(bind=engine)
+
+    # Create a demo user if one doesn't exist.
+    with SessionLocal() as db:
+        user = db.get(User, 1)
+
+        if not user:
+            db.add(
+                User(
+                    id=1,
+                    email="demo@edxso.com",
+                    credits_available=100,
+                    credits_reserved=0,
+                    credits_spent=0
+                )
+            )
+            db.commit()
+
+    yield
+
+
+app = FastAPI(
+    title="EDXSO AI Generation API",
+    description="Asynchronous AI video generation demo",
+    version="1.0.0",
+    lifespan=lifespan
+)
+
+@app.middleware("http")
+async def prometheus_monitoring(request, call_next):
+
+    # Do not monitor the metrics endpoint itself.
+    if request.url.path == "/metrics":
+        return await call_next(request)
+
+    start_time = time.perf_counter()
+
+    status_code = 500
+
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+
+        return response
+
+    finally:
+
+        duration = time.perf_counter() - start_time
+
+        # Use FastAPI's registered route template.
+        # This prevents individual job IDs becoming metric labels.
+        route = request.scope.get("route")
+
+        endpoint = getattr(
+            route,
+            "path",
+            "unmatched"
+        )
+
+        method = request.method
+
+        HTTP_REQUESTS_TOTAL.labels(
+            method=method,
+            endpoint=endpoint,
+            status=str(status_code)
+        ).inc()
+
+        HTTP_REQUEST_DURATION.labels(
+            method=method,
+            endpoint=endpoint
+        ).observe(duration)
+
+
+class GenerateRequest(BaseModel):
+
+    product_name: str = Field(min_length=1, max_length=100)
+
+    prompt: str = Field(
+        default="Generate a product advertisement",
+        max_length=1000
+    )
+
+
+def job_response(job):
+
+    return {
+        "job_id": job.id,
+        "status": job.status,
+        "product_name": job.product_name,
+        "attempt_count": job.attempt_count,
+        "result_url": job.result_url,
+        "error_message": job.error_message
+    }
+
+
+@app.post("/api/generate", status_code=202)
+def generate_video(
+    payload: GenerateRequest,
+    idempotency_key: str = Header(
+        ...,
+        alias="Idempotency-Key",
+        min_length=1,
+        max_length=128
+    )
+):
+
+    # Check whether this request was already submitted.
+    with SessionLocal() as db:
+
+        existing = db.scalar(
+            select(GenerationJob).where(
+                GenerationJob.user_id == 1,
+                GenerationJob.idempotency_key == idempotency_key
+            )
+        )
+
+        if existing:
+            return job_response(existing)
+
+        user = db.execute(
+            select(User)
+            .where(User.id == 1)
+            .with_for_update()
+        ).scalar_one()
+
+        if user.credits_available < CREDIT_COST:
+            raise HTTPException(
+                status_code=402,
+                detail="Insufficient credits"
+            )
+
+        # Reserve credits before creating the job.
+        user.credits_available -= CREDIT_COST
+        user.credits_reserved += CREDIT_COST
+
+        job = GenerationJob(
+            user_id=1,
+            product_name=payload.product_name,
+            prompt=payload.prompt,
+            status="QUEUED",
+            credit_cost=CREDIT_COST,
+            idempotency_key=idempotency_key
+        )
+
+        db.add(job)
+
+        try:
+            db.commit()
+            db.refresh(job)
+
+        except IntegrityError:
+
+            db.rollback()
+
+            # Another identical request may have won the race.
+            existing = db.scalar(
+                select(GenerationJob).where(
+                    GenerationJob.user_id == 1,
+                    GenerationJob.idempotency_key == idempotency_key
+                )
+            )
+
+            if existing:
+                return job_response(existing)
+
+            raise HTTPException(
+                status_code=409,
+                detail="Could not create generation job"
+            )
+
+        job_id = job.id
+
+    # Enqueue after the database transaction commits.
+    try:
+
+        queued_job = generation_queue.enqueue(
+            process_generation,
+            job_id,
+            job_id=f"generation-{job_id}",
+            retry=Retry(max=2, interval=[5, 10]),
+            on_failure=handle_failure
+        )
+
+        with SessionLocal() as db:
+
+            saved_job = db.get(GenerationJob, job_id)
+
+            saved_job.rq_job_id = queued_job.id
+
+            db.commit()
+
+    except Exception as exc:
+
+        # If enqueue fails, release the reserved credits.
+        settle_job(
+            job_id,
+            success=False,
+            error=f"Queue submission failed: {str(exc)}"
+        )
+
+        raise HTTPException(
+            status_code=503,
+            detail="Unable to submit generation job"
+        )
+
+    return {
+        "job_id": job_id,
+        "status": "QUEUED",
+        "message": "Generation job submitted successfully"
+    }
+
+
+@app.get("/api/jobs/{job_id}")
+def get_job_status(job_id: str):
+
+    with SessionLocal() as db:
+
+        job = db.get(GenerationJob, job_id)
+
+        if not job:
+            raise HTTPException(
+                status_code=404,
+                detail="Job not found"
+            )
+
+        return job_response(job)
+
+
+@app.get("/api/demo/credits")
+def get_demo_credits():
+
+    with SessionLocal() as db:
+
+        user = db.get(User, 1)
+
+        return {
+            "available": user.credits_available,
+            "reserved": user.credits_reserved,
+            "spent": user.credits_spent
+        }
+
+
+@app.get("/health")
+def health_check():
+
+    return {
+        "status": "healthy",
+        "service": "edxso-api"
+    }
+
+# Prometheus metrics endpoint.
+metrics_app = make_asgi_app()
+
+app.mount("/metrics", metrics_app)
