@@ -1,0 +1,16 @@
+POST generate 202 1314.64 ms
+POST generate 202 56.0 ms
+GET jobs 200 344.36 ms
+GET jobs 200 78.36 ms
+GET jobs 200 81.79 ms
+GET jobs 200 114.47 ms
+GET jobs 200 128.92 ms
+GET jobs 200 20.72 ms
+GET jobs 200 418.06 ms
+GET jobs 200 85.9 ms
+GET jobs 200 402.24 ms
+GET jobs 200 2275.86 ms
+GET jobs 200 251.4 ms
+GET jobs 200 2269.52 ms
+GET demo 200 163.53 ms
+Worker completed, duplicate returned same ID, demo URI, settled balance {'available': 90, 'reserved': 0, 'spent': 10}

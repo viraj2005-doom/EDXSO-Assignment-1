@@ -1,0 +1,5 @@
+Synthetic credits reads, limit setting 3/minute: [200, 200, 200, 200, 200]
+ASGI milliseconds: [69.46, 2.28, 2.08, 2.09, 2.69]
+Cache-Control: None
+X-Content-Type-Options: None
+Health: 200

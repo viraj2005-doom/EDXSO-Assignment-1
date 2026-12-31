@@ -1,0 +1,83 @@
+name: Security checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Release checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE: edxso-api:ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Reject tracked local configuration and private key files
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          from pathlib import PurePosixPath
+
+          paths = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+          blocked = 0
+          for path in filter(None, paths):
+              file = PurePosixPath(path.lower())
+              local_env = file.name == ".env" or file.name.startswith(".env.")
+              if ((local_env and file.name != ".env.example")
+                      or ".task6" in file.parts
+                      or file.suffix in {".key", ".p12", ".pfx", ".pem"}
+                      or file.name in {"id_rsa", "id_ed25519"}):
+                  blocked += 1
+          if blocked:
+              raise SystemExit(f"Blocked {blocked} private file(s). Remove from tracking and rotate exposed credentials.")
+          print("Tracked file policy passed.")
+          PY
+
+      - name: Validate Compose definitions with ephemeral settings
+        run: |
+          set -eu
+          cp .env.example .env
+          trap 'rm -f .env' EXIT
+          docker compose --env-file .env.example -f docker-compose.yaml config --quiet
+          for key in T6_OWNER T6_API T6_WORKER T6_ONE T6_TWO; do
+            export "$key=$(openssl rand -hex 32)"
+          done
+          docker compose -f compose.task6.yaml config --quiet
+
+      - name: Build API and worker image
+        run: docker build --tag "$IMAGE" ./backend
+
+      - name: Check installed Python dependency compatibility
+        run: docker run --rm --network none "$IMAGE" python -m pip check
+
+      - name: Verify authentication, ownership, quotas and credit handling
+        run: docker run --rm --network none -i "$IMAGE" python -B - < scripts/task6_checks.py
+
+      - name: Warn about unpinned dependencies
+        run: |
+          if grep -Eq '^[[:alnum:]_.-]+(\[[^]]+\])?[[:space:]]*$' backend/app/requirements.txt; then
+            echo "::warning::Unpinned Python dependencies can change between builds."
+          fi
+
+      - name: Report release policy
+        if: always()
+        run: |
+          {
+            echo "### Release checks"
+            echo "Blocking failures: tracked private files, invalid Compose configuration, failed image build, inconsistent Python packages or failed application tests."
+            echo "Advisory: unpinned package versions."
+            echo "Scope: file names and dependency compatibility only. No credential-content or vulnerability scan."
+            echo "Require this check in repository rules to enforce it before merging."
+          } >> "$GITHUB_STEP_SUMMARY"

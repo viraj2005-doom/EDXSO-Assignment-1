@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="1280" height="822" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1280 822" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="1280" height="822"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-822)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="1280" height="822" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(94%,96%,97%); fill-rule: evenodd;"/>
+			<rect x="0" y="679" width="1280" height="143" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,16%,25%); fill-rule: evenodd;"/>
+			<rect x="42" y="707" width="5" height="87" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,87%,76%); fill-rule: evenodd;"/>
+			<text x="66" y="780" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(43%,90%,81%); stroke:none;" transform="translate(0,1560) scale(1,-1)">EDXSO    /    ASSIGNMENT 1    /    TASK 6</text>
+			<text x="64" y="734" style="font-family: Helvetica-Bold; font-size: 38px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,1468) scale(1,-1)">Application security &amp; IP protection</text>
+			<text x="66" y="704" style="font-family: Helvetica; font-size: 17px;fill: rgb(85%,89%,92%); stroke:none;" transform="translate(0,1408) scale(1,-1)">AI video generation demo    /    Local deployment    /    Synthetic data</text>
+			<text x="953" y="747" style="font-family: Helvetica-Bold; font-size: 44px;fill: rgb(43%,90%,81%); stroke:none;" transform="translate(0,1494) scale(1,-1)">3</text>
+			<text x="953" y="721" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,1442) scale(1,-1)">HTTP 200</text>
+			<text x="1095" y="747" style="font-family: Helvetica-Bold; font-size: 44px;fill: rgb(100%,74%,50%); stroke:none;" transform="translate(0,1494) scale(1,-1)">2</text>
+			<text x="1095" y="721" style="font-family: Helvetica-Bold; font-size: 15px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,1442) scale(1,-1)">HTTP 429</text>
+			<text x="952" y="698" style="font-family: Helvetica; font-size: 15px;fill: rgb(83%,89%,93%); stroke:none;" transform="translate(0,1396) scale(1,-1)">5 live reads at the gateway</text>
+			<path d="M 906,792 L 906,706 Z" style="stroke: rgb(26%,37%,45%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="42" y="609" width="256" height="47" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(87%,92%,98%); fill-rule: evenodd;"/>
+			<text x="60" y="626" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(14%,33%,52%); stroke:none;" transform="translate(0,1252) scale(1,-1)">ASSET</text>
+			<path d="M 250,633 L 278,633 Z" style="stroke: rgb(14%,33%,52%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 271,639 L 278,633 Z" style="stroke: rgb(14%,33%,52%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 271,627 L 278,633 Z" style="stroke: rgb(14%,33%,52%); stroke-linecap: butt; stroke-width: 2;"/>
+			<rect x="298" y="609" width="304" height="47" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(99%,91%,87%); fill-rule: evenodd;"/>
+			<text x="316" y="626" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(58%,24%,13%); stroke:none;" transform="translate(0,1252) scale(1,-1)">THREAT</text>
+			<path d="M 554,633 L 582,633 Z" style="stroke: rgb(58%,24%,13%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 575,639 L 582,633 Z" style="stroke: rgb(58%,24%,13%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 575,627 L 582,633 Z" style="stroke: rgb(58%,24%,13%); stroke-linecap: butt; stroke-width: 2;"/>
+			<rect x="602" y="609" width="320" height="47" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,90%,100%); fill-rule: evenodd;"/>
+			<text x="620" y="626" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(27%,27%,64%); stroke:none;" transform="translate(0,1252) scale(1,-1)">CONTROL</text>
+			<path d="M 874,633 L 902,633 Z" style="stroke: rgb(27%,27%,64%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 895,639 L 902,633 Z" style="stroke: rgb(27%,27%,64%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 895,627 L 902,633 Z" style="stroke: rgb(27%,27%,64%); stroke-linecap: butt; stroke-width: 2;"/>
+			<rect x="922" y="609" width="316" height="47" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(83%,95%,91%); fill-rule: evenodd;"/>
+			<text x="940" y="626" style="font-family: Helvetica-Bold; font-size: 17px;fill: rgb(0%,41%,34%); stroke:none;" transform="translate(0,1252) scale(1,-1)">EVIDENCE</text>
+			<rect x="42" y="516" width="1196" height="93" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="60" y="571" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,1142) scale(1,-1)">Credits API</text>
+			<text x="60" y="545" style="font-family: Helvetica; font-size: 16px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,1090) scale(1,-1)">Live gateway</text>
+			<text x="316" y="571" style="font-family: Helvetica; font-size: 18px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,1142) scale(1,-1)">Rapid repeated reads</text>
+			<text x="316" y="545" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,1090) scale(1,-1)">can consume capacity.</text>
+			<path d="M 298,595 L 298,530 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="620" y="571" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,1142) scale(1,-1)">Nginx rate limit</text>
+			<text x="620" y="545" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,1090) scale(1,-1)">3 reads per minute</text>
+			<path d="M 602,595 L 602,530 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="940" y="571" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(0%,41%,34%); stroke:none;" transform="translate(0,1142) scale(1,-1)">3 allowed, 2 limited</text>
+			<text x="940" y="545" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,1090) scale(1,-1)">HTTP 429 on reads 4 and 5</text>
+			<path d="M 922,595 L 922,530 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="42" y="422" width="1196" height="93" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(97%,98%,99%); fill-rule: evenodd;"/>
+			<text x="60" y="477" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,954) scale(1,-1)">Job records</text>
+			<text x="60" y="451" style="font-family: Helvetica; font-size: 16px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,902) scale(1,-1)">SQLite handler test</text>
+			<text x="316" y="477" style="font-family: Helvetica; font-size: 18px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,954) scale(1,-1)">Another account could</text>
+			<text x="316" y="451" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,902) scale(1,-1)">read a private job.</text>
+			<path d="M 298,501 L 298,436 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="620" y="477" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,954) scale(1,-1)">Owner check</text>
+			<text x="620" y="451" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,902) scale(1,-1)">Match job ID and user ID</text>
+			<path d="M 602,501 L 602,436 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="940" y="477" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(0%,41%,34%); stroke:none;" transform="translate(0,954) scale(1,-1)">2 owner reads succeeded</text>
+			<text x="940" y="451" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,902) scale(1,-1)">2 non-owner lookups gave 404</text>
+			<path d="M 922,501 L 922,436 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="42" y="328" width="1196" height="93" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="60" y="383" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,766) scale(1,-1)">PostgreSQL</text>
+			<text x="60" y="357" style="font-family: Helvetica; font-size: 16px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,714) scale(1,-1)">Role grant checks</text>
+			<text x="316" y="383" style="font-family: Helvetica; font-size: 18px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,766) scale(1,-1)">Broad permissions could</text>
+			<text x="316" y="357" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,714) scale(1,-1)">allow unwanted changes.</text>
+			<path d="M 298,407 L 298,342 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="620" y="383" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,766) scale(1,-1)">Separate runtime roles</text>
+			<text x="620" y="357" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,714) scale(1,-1)">API inserts, worker settles</text>
+			<path d="M 602,407 L 602,342 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="940" y="383" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(0%,41%,34%); stroke:none;" transform="translate(0,766) scale(1,-1)">Neither role can delete</text>
+			<text x="940" y="357" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,714) scale(1,-1)">users or generation jobs</text>
+			<path d="M 922,407 L 922,342 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="42" y="234" width="1196" height="93" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(97%,98%,99%); fill-rule: evenodd;"/>
+			<text x="60" y="289" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,578) scale(1,-1)">User credits</text>
+			<text x="60" y="263" style="font-family: Helvetica; font-size: 16px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,526) scale(1,-1)">Live worker test</text>
+			<text x="316" y="289" style="font-family: Helvetica; font-size: 18px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,578) scale(1,-1)">A retry could charge</text>
+			<text x="316" y="263" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,526) scale(1,-1)">the same user twice.</text>
+			<path d="M 298,313 L 298,248 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="620" y="289" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,578) scale(1,-1)">Per-user idempotency</text>
+			<text x="620" y="263" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,526) scale(1,-1)">Reuse the original job ID</text>
+			<path d="M 602,313 L 602,248 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="940" y="289" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(0%,41%,34%); stroke:none;" transform="translate(0,578) scale(1,-1)">One 10-credit charge</text>
+			<text x="940" y="263" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,526) scale(1,-1)">90 available, 0 reserved</text>
+			<path d="M 922,313 L 922,248 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="42" y="140" width="1196" height="93" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="60" y="195" style="font-family: Helvetica-Bold; font-size: 20px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,390) scale(1,-1)">API responses</text>
+			<text x="60" y="169" style="font-family: Helvetica; font-size: 16px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,338) scale(1,-1)">Before and after</text>
+			<text x="316" y="195" style="font-family: Helvetica; font-size: 18px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,390) scale(1,-1)">A cache could retain</text>
+			<text x="316" y="169" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,338) scale(1,-1)">private response data.</text>
+			<path d="M 298,219 L 298,154 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="620" y="195" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(6%,18%,27%); stroke:none;" transform="translate(0,390) scale(1,-1)">Cache-Control header</text>
+			<text x="620" y="169" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,338) scale(1,-1)">Set no-store on API replies</text>
+			<path d="M 602,219 L 602,154 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="940" y="195" style="font-family: Helvetica-Bold; font-size: 18px;fill: rgb(0%,41%,34%); stroke:none;" transform="translate(0,390) scale(1,-1)">Absent before the fix</text>
+			<text x="940" y="169" style="font-family: Helvetica; font-size: 17px;fill: rgb(27%,37%,44%); stroke:none;" transform="translate(0,338) scale(1,-1)">no-store after the fix</text>
+			<path d="M 922,219 L 922,154 Z" style="stroke: rgb(86%,90%,92%); stroke-linecap: butt; stroke-width: 1;"/>
+			<rect x="42" y="28" width="1196" height="89" rx="10" ry="10" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(6%,16%,25%); fill-rule: evenodd;"/>
+			<text x="63" y="84" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(100%,74%,50%); stroke:none;" transform="translate(0,168) scale(1,-1)">BEFORE</text>
+			<text x="63" y="53" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,106) scale(1,-1)">5 of 5 reads allowed</text>
+			<text x="393" y="84" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(43%,90%,81%); stroke:none;" transform="translate(0,168) scale(1,-1)">AFTER</text>
+			<text x="393" y="53" style="font-family: Helvetica-Bold; font-size: 21px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,106) scale(1,-1)">3 allowed, 2 limited</text>
+			<path d="M 350,99 L 350,45 Z" style="stroke: rgb(26%,37%,45%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 672,99 L 672,45 Z" style="stroke: rgb(26%,37%,45%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="703" y="84" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(43%,90%,81%); stroke:none;" transform="translate(0,168) scale(1,-1)">MATCHED TEST</text>
+			<text x="703" y="55" style="font-family: Helvetica; font-size: 17px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,110) scale(1,-1)">Five in-process reads per run, separate from live traffic.</text>
+		</g>
+	</g>
+</svg>

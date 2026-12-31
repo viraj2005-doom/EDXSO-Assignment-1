@@ -1,0 +1,2 @@
+t6_api super/create_db/create_role/bypass_rls/schema_create/delete_users/delete_jobs/insert_jobs/update_status/update_owner/update_email False False False False False False False True False False False
+t6_worker super/create_db/create_role/bypass_rls/schema_create/delete_users/delete_jobs/insert_jobs/update_status/update_owner/update_email False False False False False False False False True False False

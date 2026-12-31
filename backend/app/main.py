@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Header
+from fastapi import FastAPI, HTTPException, Header, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -12,6 +12,7 @@ import uuid
 
 from fastapi import Request
 from app.database import Base, engine, SessionLocal
+from app.api_policy import api_policy, current_user_id
 from app.models import User, GenerationJob
 from app.queue import generation_queue
 from app.logging_config import setup_logging
@@ -59,6 +60,8 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+app.middleware("http")(api_policy)
 
 @app.middleware("http")
 async def request_logging_middleware(request: Request, call_next):
@@ -178,6 +181,7 @@ def job_response(job):
 def generate_video(
     payload: GenerateRequest,
     request: Request,
+    user_id: int = Depends(current_user_id),
     idempotency_key: str = Header(
         ...,
         alias="Idempotency-Key",
@@ -202,7 +206,7 @@ def generate_video(
 
         existing = db.scalar(
             select(GenerationJob).where(
-                GenerationJob.user_id == 1,
+                GenerationJob.user_id == user_id,
                 GenerationJob.idempotency_key == idempotency_key
             )
         )
@@ -219,9 +223,12 @@ def generate_video(
 
         user = db.execute(
             select(User)
-            .where(User.id == 1)
+            .where(User.id == user_id)
             .with_for_update()
-        ).scalar_one()
+        ).scalar_one_or_none()
+
+        if user is None:
+            raise HTTPException(403, "Account unavailable")
 
         if user.credits_available < CREDIT_COST:
             raise HTTPException(
@@ -234,7 +241,7 @@ def generate_video(
         user.credits_reserved += CREDIT_COST
 
         job = GenerationJob(
-            user_id=1,
+            user_id=user_id,
             product_name=payload.product_name,
             prompt=payload.prompt,
             status="QUEUED",
@@ -254,7 +261,7 @@ def generate_video(
 
             existing = db.scalar(
                 select(GenerationJob).where(
-                    GenerationJob.user_id == 1,
+                    GenerationJob.user_id == user_id,
                     GenerationJob.idempotency_key == idempotency_key
                 )
             )
@@ -328,11 +335,13 @@ def generate_video(
 
 
 @app.get("/api/jobs/{job_id}")
-def get_job_status(job_id: str):
+def get_job_status(job_id: str, user_id: int = Depends(current_user_id)):
 
     with SessionLocal() as db:
 
-        job = db.get(GenerationJob, job_id)
+        job = db.scalar(select(GenerationJob).where(
+            GenerationJob.id == job_id, GenerationJob.user_id == user_id
+        ))
 
         if not job:
             raise HTTPException(
@@ -344,11 +353,13 @@ def get_job_status(job_id: str):
 
 
 @app.get("/api/demo/credits")
-def get_demo_credits():
+def get_demo_credits(user_id: int = Depends(current_user_id)):
 
     with SessionLocal() as db:
 
-        user = db.get(User, 1)
+        user = db.get(User, user_id)
+        if user is None:
+            raise HTTPException(403, "Account unavailable")
 
         return {
             "available": user.credits_available,

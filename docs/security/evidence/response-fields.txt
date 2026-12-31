@@ -1,0 +1,13 @@
+GET challenge 200 88.13 ms
+Response fields challenge ['challenge', 'expires_in']
+POST generate 202 294.55 ms
+Response fields generate ['attempt_count', 'error_message', 'job_id', 'product_name', 'result_url', 'status']
+GET challenge 200 35.2 ms
+Response fields challenge ['challenge', 'expires_in']
+POST generate 202 34.05 ms
+Response fields generate ['attempt_count', 'error_message', 'job_id', 'product_name', 'result_url', 'status']
+GET jobs 200 35.65 ms
+Response fields jobs ['attempt_count', 'error_message', 'job_id', 'product_name', 'result_url', 'status']
+GET demo 200 31.5 ms
+Response fields demo ['available', 'reserved', 'spent']
+Worker completed, duplicate returned same ID, demo URI, settled balance {'available': 90, 'reserved': 0, 'spent': 10}

@@ -1,0 +1,6 @@
+GET demo 200 178.38 ms
+GET demo 200 31.55 ms
+GET demo 200 45.8 ms
+GET demo 429 55.13 ms
+GET demo 429 15.52 ms
+5 synthetic reads, 3 accepted, 2 limited. Cache and frame headers passed.

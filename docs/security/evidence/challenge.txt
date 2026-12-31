@@ -1,0 +1,7 @@
+GET challenge 200 826.56 ms
+POST generate 202 257.85 ms
+GET challenge 200 26.61 ms
+POST generate 202 29.12 ms
+GET jobs 200 76.05 ms
+GET demo 200 529.83 ms
+Worker completed, duplicate returned same ID, demo URI, settled balance {'available': 90, 'reserved': 0, 'spent': 10}

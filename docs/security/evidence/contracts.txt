@@ -1,0 +1,8 @@
+Synthetic credits reads, limit setting 3/minute: [200, 200, 200, 429, 429]
+ASGI milliseconds: [91.74, 4.07, 4.1, 1.31, 1.06]
+Cache-Control: b'no-store'
+X-Content-Type-Options: b'nosniff'
+Health: 200
+Two users: own job reads, idempotency and one reservation each passed
+Empty identity dependency: 401
+SQLite handler contracts: 2 owner matches, 2 non-owner exclusions (404), distinct balances

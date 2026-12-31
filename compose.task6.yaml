@@ -1,0 +1,77 @@
+name: edxso-task6
+x-backend: &backend
+  image: edxsoassignment-api:latest
+  build: ./backend
+  working_dir: /app
+  environment: &common
+    PYTHONPATH: /app
+    REDIS_URL: redis://redis:6379/0
+  volumes:
+    - ./backend/app:/app/app:ro
+    - ./backend/worker:/app/worker:ro
+    - ./task6:/policy:ro
+  networks: [data]
+
+services:
+  postgres:
+    image: postgres:18.4-alpine
+    environment:
+      POSTGRES_DB: task6
+      POSTGRES_PASSWORD: ${T6_OWNER:?Run scripts/task6_local.py init}
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "task6"]
+      interval: 2s
+      retries: 20
+    networks: [data]
+  redis:
+    image: redis:7-alpine
+    networks: [data]
+  migrate:
+    <<: *backend
+    environment:
+      <<: *common
+      DATABASE_URL: postgresql+psycopg://postgres:${T6_OWNER}@postgres/task6
+      API_PASSWORD: ${T6_API:?missing}
+      WORKER_PASSWORD: ${T6_WORKER:?missing}
+    command: python /policy/bootstrap.py
+    depends_on:
+      postgres: {condition: service_healthy}
+  api:
+    <<: *backend
+    environment:
+      <<: *common
+      DATABASE_URL: postgresql+psycopg://t6_api:${T6_API}@postgres/task6
+      TASK6_USER_TOKENS: '{"1":"${T6_ONE:?missing}","2":"${T6_TWO:?missing}"}'
+    command: uvicorn secure:app --app-dir /policy --host 0.0.0.0 --port 8000 --no-proxy-headers
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_started}
+    networks: [front, data]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health',timeout=3)"]
+      interval: 4s
+      retries: 12
+  worker:
+    <<: *backend
+    environment:
+      <<: *common
+      DATABASE_URL: postgresql+psycopg://t6_worker:${T6_WORKER}@postgres/task6
+    command: python -m worker.runner
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_started}
+  edge:
+    image: nginx:stable-alpine
+    ports: ["127.0.0.1:18000:8080"]
+    volumes:
+      - ./task6/edge.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api: {condition: service_healthy}
+    networks: [front]
+networks:
+  front: {}
+  data: {internal: true}
+volumes:
+  db: {}
