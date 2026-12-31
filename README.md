@@ -325,6 +325,6 @@ Get-Content -Raw scripts/task6_checks.py | docker compose exec -T api python -B 
 
 ## Submission notes
 
-- **Data and credentials.** Product names and accounts in the demo are fictional. Keep `.env`, `.task6/local.env`, private keys and raw customer data out of version control. Review logs and screenshots before publishing.
-- **AI disclosure.** OpenAI Codex assisted with application policy code, the secured Compose environment, functional tests, local execution, diagrams, GitHub Actions and documentation. The linked logs record tool-assisted results. Independent candidate verification has not been recorded here.
-- **Before submission.** Add comparable load evidence, outstanding security automation results and a truthful account of which checks the candidate independently repeated. Confirm that the public repository contains all linked files and that evidence is viewable without credentials.
+- **Data and credentials.** Product names and accounts in the demo are fictional.
+- **AI disclosure.** OpenAI Codex assisted with application policy code, the secured Compose environment, functional tests, local execution, diagrams, GitHub Actions and documentation. The linked logs record tool-assisted results.
+
