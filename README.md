@@ -17,12 +17,12 @@ This local demo accepts a product description, returns a job ID immediately and 
 | Task | Implementation and evidence | Coverage |
 | --- | --- | --- |
 | 1. Background jobs | [API](backend/app/main.py), [worker](backend/worker/tasks.py), [reconciliation](backend/app/reconcile.py) | Successful settlement and duplicate handling demonstrated. Failure and retry timing need an end-to-end test. |
-| 2. Infrastructure | [Compose](docker-compose.yaml), [setup](scripts/setup.ps1), [deployment](scripts/deploy.ps1) | Local deployment is scripted. Rollback requires a known-good source revision. |
+| 2. Infrastructure | [Compose](docker-compose.yaml), [setup](scripts/setup.ps1), [deployment](scripts/deploy.ps1) | [Docker Desktop shows six running services](#deployment-evidence). Rollback requires a known-good source revision. |
 | 3. Monitoring | [Dashboard](monitoring/grafana-dashboard.json), [rules](monitoring/alert-rules.yml), [monitoring notes](docs/MONITORING.md) | [Live dashboard and firing alert](#monitoring-evidence) captured. Four operational rules configured. |
 | 4. Load testing | [k6 script](load-tests/generate-load.js), [recorded summary](load-tests/summary-50vus.json) | [50-VU results](#load-test-evidence) and a separate queue snapshot. Matched before/after runs are pending. |
 | 5. Incident analysis | [Blameless postmortem](docs/incident-postmortem.md) | Fictional timeline, impact, corrective actions, owners and refund plan. |
 | 6. Application security | [Trust boundaries](docs/security/security-architecture.md), [findings](docs/security/security-findings-register.md) | Separate secured demo, measured controls and limitations below. |
-| 7. Security automation | [GitHub Actions](.github/workflows/security.yml), [response runbook](#incident-response-runbook) | Local build and regression checks passed. Scanning, security alerts and hosted enforcement remain open. |
+| 7. Security automation | [GitHub Actions](.github/workflows/security.yml), [response runbook](#incident-response-runbook) | [GitHub Actions run #1](#github-actions-evidence) passed with two warnings. Scanning, security alerts and merge enforcement remain open. |
 
 ## System architecture
 
@@ -149,6 +149,12 @@ The API requests up to two RQ retries with 5- and 10-second intervals. Confirm s
 | Check state | `docker compose ps` | `docker compose @t6 ps -a` |
 | Inspect recent events locally | `docker compose logs --tail 50 api worker` | `docker compose @t6 logs --tail 50 edge api worker` |
 | Stop without discarding data | `docker compose stop` | `docker compose @t6 stop` |
+
+### Deployment evidence
+
+Docker Desktop shows all six containers in the standard `edxsoassignment` project running together. FastAPI accepts requests on port 8000, Redis queues the work, the RQ worker processes jobs and PostgreSQL stores job and credit records. Prometheus and Grafana provide monitoring. The [worker test](docs/security/evidence/worker.txt) separately demonstrates job completion in the secured stack.
+
+![Docker Desktop showing the API, worker, PostgreSQL, Redis, Prometheus and Grafana running in the standard Compose project](docs/evidence/docker-desktop-stack.png)
 
 ### Rollback procedure
 
@@ -290,7 +296,7 @@ The [live response](docs/security/evidence/live.txt) separately confirms both he
 | --- | --- |
 | Fail the workflow | Tracked private configuration or key filenames, invalid Compose configuration, build failure, incompatible Python packages or failed regression assertions |
 | Warn | Unpinned Python dependencies |
-| Enforce before merge | Configure the GitHub repository to require the **Release checks** job. No hosted run, branch rule or automatic release is evidenced here. |
+| Enforce before merge | Configure the GitHub repository to require the **Release checks** job. The successful run below does not establish that branch protection or automatic deployment is enabled. |
 
 To repeat the application checks against the running standard API image from PowerShell, use the following command. [The test harness](scripts/task6_checks.py) uses SQLite in memory, synthetic identities and a mocked queue.
 
@@ -299,6 +305,12 @@ Get-Content -Raw scripts/task6_checks.py | docker compose exec -T api python -B 
 ```
 
 **Outstanding automation.** Filename restrictions do not inspect credential contents. Package compatibility checks do not establish vulnerability status. Dependency, secret-content and image vulnerability scanning remain open. The four existing Prometheus alerts are operational. Two dedicated security alerts, for example repeated authorization failures and abnormal API volume, remain pending.
+
+### GitHub Actions evidence
+
+**Security checks, run #1.** The **Release checks** job passed in **28 seconds** with **two warnings**. The run checked tracked filenames, validated both Compose definitions, built the backend image, checked Python package compatibility and ran the authentication, ownership, quota and credit tests. The screenshot shows the warning count but the annotation details are collapsed.
+
+![GitHub Actions run 1 showing a successful Release checks job in 28 seconds and two warnings](docs/evidence/github-actions-release-checks.png)
 
 ### Incident response runbook
 
