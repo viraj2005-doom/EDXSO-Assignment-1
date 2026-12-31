@@ -7,10 +7,14 @@ from sqlalchemy.exc import IntegrityError
 from rq import Retry
 
 import time
+import logging
+import uuid
 
+from fastapi import Request
 from app.database import Base, engine, SessionLocal
 from app.models import User, GenerationJob
 from app.queue import generation_queue
+from app.logging_config import setup_logging
 
 from worker.tasks import process_generation, handle_failure, settle_job
 from prometheus_client import make_asgi_app
@@ -22,6 +26,7 @@ from app.metrics import (
 
 CREDIT_COST = 10
 
+logger = setup_logging("edxso-api")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -54,6 +59,53 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+@app.middleware("http")
+async def request_logging_middleware(request: Request, call_next):
+
+    # Reuse an incoming request ID or generate a new one.
+    request_id = request.headers.get("X-Request-ID")
+
+    if not request_id or len(request_id) > 128:
+        request_id = str(uuid.uuid4())
+
+    request.state.request_id = request_id
+
+    start_time = time.perf_counter()
+    status_code = 500
+
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+
+        response.headers["X-Request-ID"] = request_id
+
+        return response
+
+    except Exception:
+        logger.exception(
+            "API request failed",
+            extra={
+                "request_id": request_id,
+                "method": request.method,
+                "path": request.url.path
+            }
+        )
+        raise
+
+    finally:
+        duration = time.perf_counter() - start_time
+
+        logger.info(
+            "API request completed",
+            extra={
+                "request_id": request_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status": status_code,
+                "duration_seconds": round(duration, 4)
+            }
+        )
 
 @app.middleware("http")
 async def prometheus_monitoring(request, call_next):
@@ -125,6 +177,7 @@ def job_response(job):
 @app.post("/api/generate", status_code=202)
 def generate_video(
     payload: GenerateRequest,
+    request: Request,
     idempotency_key: str = Header(
         ...,
         alias="Idempotency-Key",
@@ -132,6 +185,17 @@ def generate_video(
         max_length=128
     )
 ):
+
+    request_id = request.state.request_id
+
+    logger.info(
+        "Generation request received",
+        extra={
+            "request_id": request_id,
+            "method": "POST",
+            "path": "/api/generate"
+        }
+    )
 
     # Check whether this request was already submitted.
     with SessionLocal() as db:
@@ -144,6 +208,13 @@ def generate_video(
         )
 
         if existing:
+            logger.info(
+                "Returning existing idempotent job",
+                extra={
+                    "request_id": request_id,
+                    "job_id": existing.id
+                }
+            )
             return job_response(existing)
 
         user = db.execute(
@@ -181,7 +252,6 @@ def generate_video(
 
             db.rollback()
 
-            # Another identical request may have won the race.
             existing = db.scalar(
                 select(GenerationJob).where(
                     GenerationJob.user_id == 1,
@@ -205,6 +275,7 @@ def generate_video(
         queued_job = generation_queue.enqueue(
             process_generation,
             job_id,
+            request_id,
             job_id=f"generation-{job_id}",
             retry=Retry(max=2, interval=[5, 10]),
             on_failure=handle_failure
@@ -218,9 +289,26 @@ def generate_video(
 
             db.commit()
 
+        logger.info(
+            "Generation job submitted",
+            extra={
+                "request_id": request_id,
+                "job_id": job_id
+            }
+        )
+
     except Exception as exc:
 
-        # If enqueue fails, release the reserved credits.
+        logger.exception(
+            "Generation job queue submission failed",
+            extra={
+                "request_id": request_id,
+                "job_id": job_id,
+                "error": str(exc)
+            }
+        )
+
+        # Release the reserved credits.
         settle_job(
             job_id,
             success=False,

@@ -1,11 +1,20 @@
 import os
 import random
 import time
+import logging
 
 from sqlalchemy import select
 
 from app.database import SessionLocal
 from app.models import User, GenerationJob
+
+from worker.metrics import (
+    GENERATION_JOBS_TOTAL,
+    GENERATION_JOB_DURATION
+)
+
+
+logger = logging.getLogger("edxso.worker")
 
 
 def settle_job(job_id: str, success: bool, error: str = None):
@@ -14,6 +23,8 @@ def settle_job(job_id: str, success: bool, error: str = None):
 
     A job can be settled only once.
     """
+
+    final_status = None
 
     with SessionLocal.begin() as db:
 
@@ -26,7 +37,6 @@ def settle_job(job_id: str, success: bool, error: str = None):
         if job is None:
             return
 
-        # Prevent duplicate charging or credit refunds.
         if job.status in ("COMPLETED", "FAILED"):
             return
 
@@ -39,18 +49,43 @@ def settle_job(job_id: str, success: bool, error: str = None):
         user.credits_reserved -= job.credit_cost
 
         if success:
+
             user.credits_spent += job.credit_cost
+
             job.status = "COMPLETED"
             job.result_url = f"demo://generated/{job.id}.mp4"
             job.error_message = None
 
+            final_status = "completed"
+
         else:
+
             user.credits_available += job.credit_cost
+
             job.status = "FAILED"
             job.error_message = error or "Generation failed"
 
+            final_status = "failed"
 
-def process_generation(job_id: str):
+    # Update metrics only after the database transaction commits.
+    if final_status:
+
+        GENERATION_JOBS_TOTAL.labels(
+            status=final_status
+        ).inc()
+
+        logger.info(
+            "Generation job finalized",
+            extra={
+                "job_id": job_id,
+                "status": final_status
+            }
+        )
+
+
+def process_generation(job_id: str, request_id: str = None):
+
+    start_time = time.perf_counter()
 
     with SessionLocal.begin() as db:
 
@@ -66,32 +101,84 @@ def process_generation(job_id: str):
         job.status = "PROCESSING"
         job.attempt_count += 1
 
-    print(f"Starting generation: {job_id}")
+    logger.info(
+    "Starting generation",
+    extra={
+        "request_id": request_id,
+        "job_id": job_id
+    }
+)
 
-    # Simulate a generation failure for testing.
-    if os.getenv("SIMULATE_GENERATION_FAILURE", "false").lower() == "true":
-        raise RuntimeError("Simulated generation failure")
+    try:
 
-    # Simulate AI video generation.
-    duration = random.randint(30, 90)
+        if os.getenv(
+            "SIMULATE_GENERATION_FAILURE",
+            "false"
+        ).lower() == "true":
 
-    print(f"Generating video for {duration} seconds...")
+            raise RuntimeError(
+                "Simulated generation failure"
+            )
 
-    time.sleep(duration)
+        duration = random.randint(30, 90)
 
-    settle_job(
-        job_id=job_id,
-        success=True
+        logger.info(
+    "Generating video",
+    extra={
+        "request_id": request_id,
+        "job_id": job_id,
+        "simulated_duration_seconds": duration
+    }
+)
+
+        time.sleep(duration)
+
+        settle_job(
+            job_id=job_id,
+            success=True
+        )
+
+        logger.info(
+            "Generation completed",
+        extra={
+            "request_id": request_id,
+            "job_id": job_id,
+            "status": "COMPLETED"
+        }
     )
 
-    print(f"Generation completed: {job_id}")
+    finally:
+
+        duration = time.perf_counter() - start_time
+
+        GENERATION_JOB_DURATION.observe(duration)
 
 
-def handle_failure(job, connection, exception_type, exception_value, traceback):
+def handle_failure(
+    job,
+    connection,
+    exception_type,
+    exception_value,
+    traceback
+):
 
     job_id = job.args[0]
 
-    print(f"Job failed permanently: {job_id}")
+    request_id = (
+        job.args[1]
+        if len(job.args) > 1
+        else None
+    )
+
+    logger.error(
+        "Generation job failed permanently",
+        extra={
+            "request_id": request_id,
+            "job_id": job_id,
+            "status": "FAILED",
+            "error": str(exception_value)
+        }
+    )
 
     settle_job(
         job_id=job_id,

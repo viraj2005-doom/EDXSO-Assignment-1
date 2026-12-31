@@ -1,0 +1,42 @@
+﻿groups:
+  - name: edxso-alerts
+    rules:
+      - alert: APIHighErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{status=~"5.."}[2m]))
+            /
+            clamp_min(sum(rate(http_requests_total[2m])), 0.001)
+          ) > 0.05
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High API error rate detected"
+          description: "More than 5% of API requests are returning HTTP 5xx errors."
+
+      - alert: QueueBacklogHigh
+        expr: rq_queue_jobs{job="edxso-worker"} > 10
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Generation queue backlog is high"
+          description: "More than 10 jobs are waiting in the generation queue."
+
+      - alert: WorkerUnavailable
+        expr: up{job="edxso-worker"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "RQ worker metrics endpoint unavailable"
+          description: "Prometheus cannot scrape the worker metrics endpoint."
+
+      - alert: GenerationJobFailure
+        expr: increase(generation_jobs_total{status="failed"}[2m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Background generation job failed"
+          description: "One or more generation jobs failed in the last two minutes."
